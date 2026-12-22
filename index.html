@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SP FITNESS | Personal Training (PT) Record Portal</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #06080d;
+      --card: rgba(14, 19, 32, 0.94);
+      --gold: #f59e0b;
+      --neon: #00f0ff;
+      --green: #10b981;
+      --purple: #a855f7;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: linear-gradient(rgba(6, 8, 13, 0.85), rgba(6, 8, 13, 0.92)), url('bg.png');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: rgba(10, 14, 24, 0.95);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.35);
+      padding: 14px 5%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--neon), #0284c7);
+      color: #000;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+    }
+
+    .brand h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.8px;
+    }
+
+    .brand h1 span {
+      color: var(--neon);
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-export {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-export:hover {
+      background: var(--green);
+      color: #000;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 5%;
+    }
+
+    /* Trainer Filter Bar */
+    .trainer-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+      background: var(--card);
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .trainer-tabs span {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+
+    .t-tab {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .t-tab.active {
+      background: linear-gradient(135deg, var(--neon), #3b82f6);
+      color: #000;
+      border-color: var(--neon);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--neon);
+    }
+
+    .stat-card.gold::after { background: var(--gold); }
+    .stat-card.green::after { background: var(--green); }
+    .stat-card.purple::after { background: var(--purple); }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .stat-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .form-box {
+      background: var(--card);
+      border: 1px solid rgba(0, 240, 255, 0.38);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .form-box h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: var(--neon);
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: rgba(6, 8, 13, 0.88);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--neon);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--neon), #2563eb);
+      color: #000;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 8px 20px rgba(0, 240, 255, 0.3);
+    }
+
+    /* Records Table */
+    .records-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      overflow-x: auto;
+    }
+
+    .records-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      background: rgba(6, 8, 13, 0.88);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      min-width: 240px;
+      outline: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 13px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13.5px;
+    }
+
+    .trainer-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-block;
+    }
+
+    .tr-mayur {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .tr-gajanan {
+      background: rgba(168, 85, 247, 0.2);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+    }
+
+    .pay-badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .pay-cash { background: rgba(245, 158, 11, 0.16); color: var(--gold); }
+    .pay-online { background: rgba(0, 240, 255, 0.16); color: var(--neon); }
+
+    .status-pill {
+      padding: 4px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .active-pill { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .expired-pill { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+    .action-btns { display: flex; gap: 6px; }
+    .btn-wa { background: #16a34a; color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .btn-del { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); padding: 6px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+
+    footer { text-align: center; padding: 22px; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-badge">PT</div>
+      <div>
+        <h1>SP FITNESS • <span>PERSONAL TRAINING</span></h1>
+        <p>Separate Trainer Records (Mayur Sir & Gajanan Sir) • Ranjangaon, Pune</p>
+      </div>
+    </div>
+    <button class="btn-export" onclick="exportToCSV()">📥 Download PT Excel (CSV)</button>
+  </header>
+
+  <div class="container">
+    <!-- Trainer Filter Bar -->
+    <div class="trainer-tabs">
+      <span>👨‍🏫 Select Trainer Record:</span>
+      <button class="t-tab active" onclick="selectTrainer('All', this)">All Trainers</button>
+      <button class="t-tab" onclick="selectTrainer('Mayur Sir', this)">💪 Mayur Sir</button>
+      <button class="t-tab" onclick="selectTrainer('Gajanan Sir', this)">🔥 Gajanan Sir</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label" id="lblClients">TOTAL PT CLIENTS</div>
+        <div class="stat-val" id="totalClients">0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">ACTIVE PT CLIENTS</div>
+        <div class="stat-val" style="color: #34d399;" id="activeClients">0</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-label">CASH PT FEES</div>
+        <div class="stat-val" style="color: var(--gold);" id="cashTotal">₹0</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-label">ONLINE / UPI PT FEES</div>
+        <div class="stat-val" style="color: #c084fc;" id="onlineTotal">₹0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" id="lblRevenue">TOTAL PT COLLECTION</div>
+        <div class="stat-val" style="color: var(--neon);" id="totalFees">₹0</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <!-- New PT Admission Form -->
+      <div class="form-box">
+        <h2>🏋️ New PT Client Entry</h2>
+        <form id="ptForm" onsubmit="addPTClient(event)">
+          <div class="field">
+            <label>Select PT Trainer *</label>
+            <select id="ptTrainer" required>
+              <option value="Mayur Sir">💪 Mayur Sir</option>
+              <option value="Gajanan Sir">🔥 Gajanan Sir</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Client Full Name *</label>
+            <input type="text" id="cName" placeholder="Enter client name..." required />
+          </div>
+
+          <div class="field">
+            <label>Mobile / WhatsApp Number *</label>
+            <input type="tel" id="cPhone" placeholder="10-digit mobile number..." maxlength="10" pattern="[0-9]{10}" required />
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>PT Duration</label>
+              <select id="cPlan" onchange="updateEndDate()">
+                <option value="1">1 Month PT</option>
+                <option value="2">2 Months PT</option>
+                <option value="3">3 Months PT</option>
+                <option value="6">6 Months PT</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>PT Fees Paid (₹) *</label>
+              <input type="number" id="cFee" placeholder="e.g. 3000" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Payment Mode (Cash / Online) *</label>
+            <select id="cPayMode">
+              <option value="Cash">💵 Cash Payment</option>
+              <option value="Online">📱 Online / UPI Payment</option>
+            </select>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>PT Start Date *</label>
+              <input type="date" id="cStart" onchange="updateEndDate()" required />
+            </div>
+
+            <div class="field">
+              <label>PT End Date (Auto) *</label>
+              <input type="date" id="cEnd" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>PT Slot / Timing</label>
+            <input type="text" id="cSlot" placeholder="e.g. 7:00 AM - 8:00 AM (Fat Loss)" required />
+          </div>
+
+          <button type="submit" class="btn-submit">✅ Save PT Record</button>
+        </form>
+      </div>
+
+      <!-- PT Records Table -->
+      <div class="records-box">
+        <div class="records-head">
+          <h2 id="tableTitle">📋 All PT Trainer Records</h2>
+          <input type="text" id="searchBox" class="search-input" placeholder="🔍 Search client name, phone, trainer..." onkeyup="renderTable()" />
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>PT Trainer</th>
+              <th>Client Name & Slot</th>
+              <th>Mobile</th>
+              <th>Plan & PT Fees</th>
+              <th>Mode</th>
+              <th>PT Dates (Start → End)</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ptTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <strong>SP FITNESS ACADEMY & GYM</strong> • Dedicated Personal Training (PT) Portal | Powered by <strong>Vivek Kumar</strong>
+  </footer>
+
+  <script>
+    const PT_STORAGE_KEY = 'sp_fitness_pt_records_v1';
+    let activeTrainerFilter = 'All';
+
+    function setDefaultDates() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('cStart').value = today;
+      updateEndDate();
+    }
+
+    function updateEndDate() {
+      const startVal = document.getElementById('cStart').value;
+      const months = parseInt(document.getElementById('cPlan').value);
+      if (!startVal) return;
+      const d = new Date(startVal);
+      d.setMonth(d.getMonth() + months);
+      document.getElementById('cEnd').value = d.toISOString().split('T')[0];
+    }
+
+    function getPTClients() {
+      const saved = localStorage.getItem(PT_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    }
+
+    function savePTClients(list) {
+      localStorage.setItem(PT_STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function selectTrainer(trainer, btn) {
+      activeTrainerFilter = trainer;
+      document.querySelectorAll('.t-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      // Also auto-select trainer in the left form if specific trainer selected
+      if (trainer !== 'All') {
+        document.getElementById('ptTrainer').value = trainer;
+        document.getElementById('tableTitle').innerText = `📋 ${trainer} — PT Client Records`;
+      } else {
+        document.getElementById('tableTitle').innerText = '📋 All PT Trainer Records';
+      }
+      renderTable();
+    }
+
+    function addPTClient(e) {
+      e.preventDefault();
+      const list = getPTClients();
+      const newEntry = {
+        id: Date.now(),
+        trainer: document.getElementById('ptTrainer').value,
+        name: document.getElementById('cName').value.trim(),
+        phone: document.getElementById('cPhone').value.trim(),
+        plan: document.getElementById('cPlan').value,
+        fee: parseFloat(document.getElementById('cFee').value) || 0,
+        payMode: document.getElementById('cPayMode').value,
+        start: document.getElementById('cStart').value,
+        end: document.getElementById('cEnd').value,
+        slot: document.getElementById('cSlot').value.trim()
+      };
+      list.unshift(newEntry);
+      savePTClients(list);
+      const selectedTr = document.getElementById('ptTrainer').value;
+      document.getElementById('ptForm').reset();
+      document.getElementById('ptTrainer').value = selectedTr;
+      setDefaultDates();
+      renderTable();
+    }
+
+    function deletePTClient(id) {
+      if (!confirm("Kya aap is PT record ko delete karna chahte hain?")) return;
+      const updated = getPTClients().filter(item => item.id !== id);
+      savePTClients(updated);
+      renderTable();
+    }
+
+    function sendPTWhatsApp(id) {
+      const m = getPTClients().find(item => item.id === id);
+      if (!m) return;
+      const cleanPhone = String(m.phone).replace(/\D/g, '');
+      const fullPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
+      const msg =
+        "*SP FITNESS — PERSONAL TRAINING (PT) SLIP* 💪\n\n" +
+        "*Client Name:* " + m.name + "\n" +
+        "*PT Trainer:* " + m.trainer + "\n" +
+        "*Plan:* " + m.plan + " Month(s) PT\n" +
+        "*PT Fees Paid:* ₹" + m.fee + " (" + m.payMode + ")\n" +
+        "*Start Date:* " + m.start + "\n" +
+        "*End Date:* " + m.end + "\n" +
+        "*Timing/Goal:* " + m.slot + "\n\n" +
+        "Train Hard with SP FITNESS!";
+      window.open("https://whatsapp.com" + fullPhone + "&text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    function renderTable() {
+      const allList = getPTClients();
+      const query = document.getElementById('searchBox').value.toLowerCase();
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      // Filter by selected trainer first for accurate stats
+      const trainerList = activeTrainerFilter === 'All'
+        ? allList
+        : allList.filter(m => m.trainer === activeTrainerFilter);
+
+      let activeCount = 0;
+      let cashSum = 0;
+      let onlineSum = 0;
+
+      trainerList.forEach(m => {
+        const amt = Number(m.fee || 0);
+        if (m.payMode === 'Online') onlineSum += amt;
+        else cashSum += amt;
+        if (m.end >= todayStr) activeCount++;
+      });
+
+      document.getElementById('totalClients').innerText = trainerList.length;
+      document.getElementById('activeClients').innerText = activeCount;
+      document.getElementById('cashTotal').innerText = '₹' + cashSum.toLocaleString('en-IN');
+      document.getElementById('onlineTotal').innerText = '₹' + onlineSum.toLocaleString('en-IN');
+      document.getElementById('totalFees').innerText = '₹' + (cashSum + onlineSum).toLocaleString('en-IN');
+
+      const filtered = trainerList.filter(m =>
+        m.name.toLowerCase().includes(query) ||
+        m.phone.includes(query) ||
+        m.trainer.toLowerCase().includes(query)
+      );
+
+      const tbody = document.getElementById('ptTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:24px;">No PT records found for this selection.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((m, idx) => {
+        const isActive = m.end >= todayStr;
+        const isMayur = m.trainer === 'Mayur Sir';
+        return `
+          <tr>
+            <td><strong>${idx + 1}</strong></td>
+            <td>
+              <span class="trainer-badge ${isMayur ? 'tr-mayur' : 'tr-gajanan'}">
+                ${m.trainer}
+              </span>
+            </td>
+            <td>
+              <div style="font-weight:700;">${m.name}</div>
+              <div style="font-size:11.5px; color:var(--muted);">${m.slot}</div>
+            </td>
+            <td><strong>${m.phone}</strong></td>
+            <td>
+              <div>${m.plan} Month(s)</div>
+              <div style="color:var(--neon); font-weight:700;">₹${Number(m.fee).toLocaleString('en-IN')}</div>
+            </td>
+            <td>
+              <span class="pay-badge ${m.payMode === 'Online' ? 'pay-online' : 'pay-cash'}">
+                ${m.payMode === 'Online' ? '📱 ONLINE' : '💵 CASH'}
+              </span>
+            </td>
+            <td>
+              <div style="font-size:12px;"><strong>Start:</strong> ${m.start}</div>
+              <div style="font-size:12px; color:var(--gold);"><strong>End:</strong> ${m.end}</div>
+            </td>
+            <td>
+              <span class="status-pill ${isActive ? 'active-pill' : 'expired-pill'}">
+                ${isActive ? 'ACTIVE' : 'EXPIRED'}
+              </span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-wa" onclick="sendPTWhatsApp(${m.id})">WhatsApp</button>
+                <button class="btn-del" onclick="deletePTClient(${m.id})">Del</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportToCSV() {
+      const list = activeTrainerFilter === 'All'
+        ? getPTClients()
+        : getPTClients().filter(m => m.trainer === activeTrainerFilter);
+      let csv = "Sr No,Trainer Name,Client Name,Mobile Number,PT Plan (Months),PT Fees,Payment Mode,Start Date,End Date,Slot\n";
+      list.forEach((m, i) => {
+        csv += `${i + 1},"${m.trainer}","${m.name}",${m.phone},${m.plan},${m.fee},${m.payMode},"${m.start}","${m.end}","${m.slot}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const prefix = activeTrainerFilter === 'All' ? 'All_PT' : activeTrainerFilter.replace(/\s+/g, '_');
+      a.download = `SP_FITNESS_${prefix}_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+    }
+
+    setDefaultDates();
+    renderTable();
+  </script>
+</body>
+</html>
